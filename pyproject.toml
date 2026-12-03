@@ -19,7 +19,7 @@ maintainers = [
 ]
 keywords = ["post-quantum", "pqc", "fips-140-3", "dual-mode", "ml-kem", "ml-dsa", "ecdh", "aes-gcm"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
