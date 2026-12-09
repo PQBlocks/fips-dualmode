@@ -89,6 +89,50 @@ assert shared_secret == recovered_secret
 print("ML-KEM-768 shared secret exchange verified!")
 ```
 
+## Architecture
+
+```mermaid
+flowchart TD
+    Facade["CryptoEnvelope(mode) (__init__.py)"] -->|"_dispatch() checks valid_methods"| Gate{"Mode Check ('fips' or 'pq')"}
+    Gate -->|"Invalid mode"| ErrMode["InvalidModeError (errors.py)"]
+    Gate -->|"Method not in mode"| ErrAvail["NotAvailableInModeError (errors.py)"]
+    Gate -->|"mode == 'fips'"| FIPS["core.CryptoEnvelope (core.py)"]
+    Gate -->|"mode == 'pq'"| PQ["pq.PQCryptoEnvelope (pq.py)"]
+
+    FIPS -->|"generate_key, agree"| ECDH["ECDH SECP256R1 (cryptography)"]
+    FIPS -->|"encrypt, decrypt (12B nonce)"| AES["AES-256-GCM (AESGCM)"]
+    PQ -->|"encapsulate, decapsulate"| MLKEM["oqs.KeyEncapsulation('ML-KEM-768')"]
+    PQ -->|"generate_key, sign, verify"| MLDSA["oqs.Signature('ML-DSA-65')"]
+
+    FIPS --> Models["models.py (KeyMaterial, CiphertextEnvelope)"]
+    PQ --> PQModels["models.py (KeyMaterial, SignatureEnvelope, VerificationResult)"]
+```
+
+```mermaid
+sequenceDiagram
+    participant App as "Application"
+    participant Facade as "CryptoEnvelope (__init__.py)"
+    participant FIPS as "core.CryptoEnvelope (fips)"
+    participant PQ as "pq.PQCryptoEnvelope (pq)"
+
+    App->>Facade: "CryptoEnvelope(mode='fips')"
+    App->>Facade: "encrypt(key, plaintext, associated_data)"
+    Facade->>Facade: "_dispatch('encrypt') checks valid_methods['fips']"
+    Facade->>FIPS: "encrypt(key, plaintext, associated_data)"
+    FIPS->>FIPS: "Check len(plaintext) <= FIPS_PLAINTEXT_MAX_LEN & 12B CSPRNG nonce"
+    FIPS-->>App: "CiphertextEnvelope(mode='fips', algorithm='AES-256-GCM')"
+
+    App->>Facade: "sign(key, message) on mode='fips'"
+    Facade-->>App: "Raise NotAvailableInModeError (mode isolation)"
+
+    App->>Facade: "CryptoEnvelope(mode='pq')"
+    App->>Facade: "sign(sig_key, message, context)"
+    Facade->>Facade: "_dispatch('sign') checks valid_methods['pq']"
+    Facade->>PQ: "sign(sig_key, message, context)"
+    PQ->>PQ: "Validate key lengths & len(context) <= 255B -> oqs.Signature('ML-DSA-65')"
+    PQ-->>App: "SignatureEnvelope(mode='pq', algorithm='ML-DSA-65')"
+```
+
 ## API Reference
 
 ### `CryptoEnvelope(mode: Literal["fips", "pq"])`
