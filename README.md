@@ -1,5 +1,8 @@
 # pqblocks-fips-dualmode
 
+[![PyPI version](https://img.shields.io/pypi/v/pqblocks-fips-dualmode.svg)](https://pypi.org/project/pqblocks-fips-dualmode/)
+[![Docs](https://img.shields.io/badge/docs-pqblocks.github.io-059669.svg)](https://pqblocks.github.io/packages/fips-dualmode/)
+
 A unified dual-mode cryptographic abstraction providing seamless switching between classical FIPS 140-3 approved algorithms and modern post-quantum cryptography.
 
 ## Why PQBlocks Dual-Mode
@@ -21,6 +24,8 @@ Install the package via pip:
 ```bash
 pip install pqblocks-fips-dualmode
 ```
+
+Package & documentation: [PyPI (`pqblocks-fips-dualmode`)](https://pypi.org/project/pqblocks-fips-dualmode/) · [PQBlocks Docs](https://pqblocks.github.io/packages/fips-dualmode/)
 
 ### System Requirements
 - Python 3.10 or higher
